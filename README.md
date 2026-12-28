@@ -1,21 +1,96 @@
-<<<<<<< HEAD
-# React + Vite
+# Khata: Daily Expense Diary (Frontend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Khata is a simple expense diary. Write down what you bought and see where your money went each month. Amounts are in Nepali rupees (Rs.).
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Sign up, log in and log out
+- Add and delete expenses
+- Six categories: Vegetables, Groceries, Milk & Dairy, Utilities, Transport, Health
+- Monthly total, today's spending and top category
+- Entries grouped by day, with category filters
+- Browse previous months
+- Responsive layout for phones, tablets and desktops
 
-## React Compiler
+Expenses are stored by the backend. Nothing is saved in local storage.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech stack
 
-## Expanding the ESLint configuration
+- React 19 and React Router 7
+- Vite
+- Tailwind CSS 4
+- Lucide icons
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-=======
-# ExpensesTracker
-Khata is a modern expenses tracking app.
->>>>>>> 42464a8aeaa35a3ef471d5ad8057a29bbb02ac75
+## Getting started
+
+### Requirements
+
+- Node.js 20.19+ or 22.12+
+- The Khata backend running (default: `http://localhost:5000`)
+
+### Install and run
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. Use `localhost`, not `127.0.0.1`, or the login cookie and CORS will fail.
+
+### Environment variables
+
+Optional. Create a `.env` file in the frontend folder to use a different backend address:
+
+```
+VITE_API_URL=http://localhost:5000
+```
+
+## Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Build for production into `dist/` |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Run ESLint |
+
+## Project structure
+
+```
+src/
+  api/          backend requests (client, auth, expenses)
+  components/   Nav, SummaryCard, ExpenseForm, EntryList and others
+  Layout/       RootLayout (page transitions)
+  Pages/        Index, Signup, Login, Dashboard
+  utils/        category list
+  App.jsx       routes
+  main.jsx      entry point
+  index.css     theme colours and shared styles
+```
+
+## Pages
+
+| Path | Page |
+|---|---|
+| `/` | Home |
+| `/signup` | Create an account |
+| `/login` | Log in |
+| `/dashboard` | Expenses (requires login) |
+
+## API used
+
+All requests send the login cookie.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/auth/signup` | Create an account |
+| POST | `/api/auth/login` | Log in |
+| POST | `/api/auth/logout` | Log out |
+| GET | `/api/expenses?from=&to=` | List expenses in a date range |
+| POST | `/api/expenses` | Add an expense |
+| DELETE | `/api/expenses/:id` | Delete an expense |
+
+## Notes
+
+- Categories are defined in `src/utils/categories.js`. The backend keeps its own copy in `Schema/ExpenseSchema.js`, so change both together.
+- "Forgot password?" on the login page is not implemented yet.
