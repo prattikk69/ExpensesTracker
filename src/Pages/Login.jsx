@@ -1,0 +1,119 @@
+import { ArrowLeft, Eye, EyeClosed, Lock, LogIn, Mail } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { login } from "../api/auth";
+
+export default function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [privacy, setPrivacy] = useState(true);
+
+  const [error, setError] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const navigate = useNavigate();
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError("");
+    setIsSending(true);
+    try {
+      await login({ email, password });
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err.status ? err.message : "Can't reach the server.");
+      setIsSending(false);
+    }
+  }
+
+  function showEyeIcon() {
+    const input = document.getElementById("password");
+    const icon = document.getElementById("icon");
+    if (input.value.length < 1) {
+      icon.style.display = "none";
+    } else {
+      icon.style.display = "block";
+    }
+  }
+  useEffect(() => {
+    showEyeIcon();
+  }, [password]);
+
+  useEffect(()=>{document.title = "Login"},[])
+
+  function togglePrivacy() {
+    setPrivacy((prev) => !prev);
+  }
+
+  return (
+    <div
+      className="border border-(--color-border) w-[calc(100%-2rem)] max-w-md
+      rounded-2xl px-4 sm:px-10 py-5 mx-auto my-8 sm:mt-[8vh] bg-(--color-surface-card) text-(--color-text-primary) z-50 shadow-2xl"
+    >
+      <span className="mb-10 flex items-center justify-between">
+        <p className="font-bold text-2xl w-full text-(--color-text-primary)">Login</p>
+        <Link to={"/"} className="flex text-center items-center w-30 text-(--color-text-secondary) hover:text-(--color-primary)">
+          <ArrowLeft /> Go back
+        </Link>
+      </span>
+      <form onSubmit={handleSubmit} className="formContainer mx-auto p-2">
+        <label htmlFor="email" className="flex gap-1 text-(--color-text-primary)">
+          <Mail />
+          Email
+        </label>
+        <input
+          type="email"
+          placeholder="example@gmail.com"
+          name="email"
+          id="email"
+          value={email}
+          required
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <div className="relative">
+          <span className="flex gap-1 text-(--color-text-primary)">
+            <Lock /> <label htmlFor="password">Password</label>
+          </span>
+          <input
+            type={privacy ? "password" : "text"}
+            placeholder="**********"
+            name="password"
+            id="password"
+            required
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <span
+            id="icon"
+            className="absolute top-1/2 right-7 cursor-pointer text-(--color-text-secondary)"
+            onClick={togglePrivacy}
+          >
+            {privacy ? <EyeClosed /> : <Eye />}
+          </span>
+        </div>
+        {error && <p role="alert" className="text-center text-(--color-expense)">{error}</p>}
+        <button
+          type="submit"
+          disabled={isSending}
+          className="font-semibold cursor-pointer flex items-center
+          justify-center gap-3 text-(--color-text-on-primary) bg-(--color-primary) hover:bg-(--color-primary-hover)"
+        >
+          <LogIn /> Log-in
+        </button>
+        <br />
+        <p className="cursor-pointer text-center text-(--color-text-secondary) hover:text-(--color-primary)">
+          Forgot password?
+        </p>
+        <p className="cursor-pointer text-center text-(--color-text-secondary)">or</p>
+        <p className="text-center text-(--color-text-secondary)">
+          Don't have an user account?{" "}
+          <Link to="../signup" className="text-(--color-primary) hover:text-(--color-primary-hover) font-medium">
+            Create one.
+          </Link>
+        </p>
+        <br />
+        <p className="font-semibold text-center italic text-(--color-text-secondary)">
+          Built with React, Tailwind CSS, Express, and MongoDB.
+        </p>
+      </form>
+    </div>
+  );
+}

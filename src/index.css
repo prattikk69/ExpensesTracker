@@ -1,0 +1,143 @@
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+:root {
+  /* Backgrounds & Surfaces */
+  --color-bg-app: #F8FAF7;
+  --color-surface-card: #FFFFFF;
+  --color-border: #C9CFCB;
+
+  /* Brand & Accents */
+  --color-primary: #00452E;
+  --color-primary-hover: #00331F;
+  --color-accent-soft: #E3F1E9;
+
+  /* Typography */
+  --color-text-primary: #191C1B;
+  --color-text-secondary: #4F5753;
+  --color-text-on-primary: #FFFFFF;
+
+  /* Semantic Status */
+  --color-income: #16A34A;
+  --color-income-bg: #DCFCE7;
+  --color-expense: #DC2626;
+  --color-highlight: #8A4B10;
+  --color-chip: #F0F3EE;
+  --color-expense-bg: #FEE2E2;
+  --color-warning: #D97706;
+  --color-warning-bg: #FEF3C7;
+
+  /* Chart & Category Colors */
+  --color-chart-bills: #4F46E5;
+  --color-chart-food: #EA580C;
+  --color-chart-transport: #0284C7;
+  --color-chart-entertainment: #9333EA;
+  --color-chart-other: #64748B;
+}
+
+/* Optional Dark Mode Support */
+[data-theme="dark"] {
+  --color-bg-app: #0B1120;
+  --color-surface-card: #1E293B;
+  --color-border: #334155;
+
+  --color-primary: #2DD4BF;
+  --color-primary-hover: #14B8A6;
+  --color-accent-soft: #134E4A;
+
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #94A3B8;
+  --color-text-on-primary: #0F172A;
+
+  --color-income: #4ADE80;
+  --color-income-bg: rgba(74, 222, 128, 0.15);
+  --color-expense: #F87171;
+  --color-highlight: #FBBF24;
+  --color-chip: #243247;
+  --color-expense-bg: rgba(248, 113, 113, 0.15);
+  --color-warning: #FBBF24;
+  --color-warning-bg: rgba(251, 191, 36, 0.15);
+}
+
+/* Element defaults live in @layer base so Tailwind classes can override them */
+@layer base {
+  * {
+    font-family: "Manrope", sans-serif;
+    box-sizing: border-box;
+  }
+  .heading {
+    font-family: "Instrument Sans", sans-serif;
+  }
+  body {
+    background-color: var(--color-bg-app);
+    color: var(--color-text-primary);
+  }
+  input, button, select {
+    border: solid 1px var(--color-border);
+    outline: none;
+  }
+  input {
+    background-color: var(--color-bg-app);
+    color: var(--color-text-primary);
+  }
+  input::placeholder {
+    color: var(--color-text-secondary);
+  }
+  input:focus, input:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 2px 3px rgba(15, 23, 42, 0.1);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  button[type="submit"], .formContainer button {
+    background-color: var(--color-primary);
+    color: var(--color-text-on-primary);
+    border-color: var(--color-primary);
+  }
+  button[type="submit"]:hover, .formContainer button:hover {
+    background-color: var(--color-primary-hover);
+  }
+  button:not([type="submit"]) {
+    border-width: 0;
+  }
+}
+
+@layer components {
+  .card {
+    background-color: var(--color-surface-card);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+  }
+  .chip {
+    display: inline-block;
+    white-space: nowrap;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background-color: var(--color-surface-card);
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  button.chip {
+    border-width: 1px;
+  }
+  .chip-active {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--color-text-on-primary);
+  }
+}
+
+/* Login and Signup forms */
+.formContainer input,
+.formContainer button {
+  width: 100%;
+  padding: 10px 15px;
+  border-radius: 4px;
+  margin: 10px 0;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
