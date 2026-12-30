@@ -1,4 +1,4 @@
-import { BriefcaseMedical, Bus, Droplet, Leaf, ShoppingBasket, Zap } from "lucide-react";
+import { BriefcaseMedical, Bus, Disc3, Droplet, GraduationCap, Leaf, ShoppingBasket, Zap } from "lucide-react";
 
 export const CATEGORIES = [
   { name: "Vegetables", icon: Leaf },
@@ -7,4 +7,6 @@ export const CATEGORIES = [
   { name: "Utilities", icon: Zap },
   { name: "Transport", icon: Bus },
   { name: "Health", icon: BriefcaseMedical },
+  { name: "Entertainment", icon: Disc3 },
+  { name: "Education", icon: GraduationCap },
 ];

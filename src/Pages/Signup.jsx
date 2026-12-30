@@ -2,6 +2,7 @@ import { Eye, EyeClosed, Lock, Mail, Tag, User, UserCheck, ArrowLeft } from "luc
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { signup } from "../api/auth";
+import { useAuth } from "../auth/useAuth";
 
 export default function Signup() {
   const [fullname, setFullName] = useState("");
@@ -13,14 +14,16 @@ export default function Signup() {
   const [error, setError] = useState("");
   const [isSending, setIsSending] = useState(false);
   const navigate = useNavigate();
+  const { setUser } = useAuth();
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
     setIsSending(true);
     try {
-      await signup({ fullname, username, email, password });
-      navigate("/dashboard");
+      const { user } = await signup({ fullname, username, email, password });
+      setUser(user);
+      navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(err.status ? err.message : "Can't reach the server.");
       setIsSending(false);
@@ -134,6 +137,10 @@ export default function Signup() {
           <Link to="../login" className="text-(--color-primary) hover:text-(--color-primary-hover) font-medium">
             Login.
           </Link>
+        </p>
+        <br />
+        <p className="text-center">
+          <Link to="/contact" className="text-(--color-primary) hover:underline">Contact the admin</Link>
         </p>
         <br />
         <p className="font-semibold text-center italic text-(--color-text-secondary)">

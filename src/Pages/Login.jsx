@@ -2,6 +2,7 @@ import { ArrowLeft, Eye, EyeClosed, Lock, LogIn, Mail } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { login } from "../api/auth";
+import { useAuth } from "../auth/useAuth";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -11,14 +12,16 @@ export default function Login() {
   const [error, setError] = useState("");
   const [isSending, setIsSending] = useState(false);
   const navigate = useNavigate();
+  const { setUser } = useAuth();
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
     setIsSending(true);
     try {
-      await login({ email, password });
-      navigate("/dashboard");
+      const { user } = await login({ email, password });
+      setUser(user);
+      navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(err.status ? err.message : "Can't reach the server.");
       setIsSending(false);
@@ -108,6 +111,10 @@ export default function Login() {
           <Link to="../signup" className="text-(--color-primary) hover:text-(--color-primary-hover) font-medium">
             Create one.
           </Link>
+        </p>
+        <br />
+        <p className="text-center">
+          <Link to="/contact" className="text-(--color-primary) hover:underline">Contact the admin</Link>
         </p>
         <br />
         <p className="font-semibold text-center italic text-(--color-text-secondary)">

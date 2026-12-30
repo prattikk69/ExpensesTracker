@@ -75,6 +75,9 @@
     border: solid 1px var(--color-border);
     outline: none;
   }
+  textarea {
+    color: var(--color-text-primary);
+  }
   input {
     background-color: var(--color-bg-app);
     color: var(--color-text-primary);
@@ -85,6 +88,7 @@
   input:focus, input:hover {
     border-color: var(--color-primary);
     box-shadow: 0 2px 3px rgba(15, 23, 42, 0.1);
+    outline: none;
   }
   button:focus-visible {
     outline: 2px solid var(--color-primary);

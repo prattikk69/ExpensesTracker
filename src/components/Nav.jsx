@@ -1,21 +1,22 @@
 import { useState } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, LogOut } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { BookOpen, ChevronLeft, ChevronRight, LogOut, Shield } from "lucide-react";
+import { Link } from "react-router-dom";
 import { logout } from "../api/auth";
+import { useAuth } from "../auth/useAuth";
 
 const arrowClass =
   "grid size-8 sm:size-9 place-items-center rounded-lg border border-(--color-border) cursor-pointer hover:bg-(--color-accent-soft) disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent";
 
 export default function Nav({ month, onPrevious, onNext, isCurrentMonth }) {
   const [isLeaving, setIsLeaving] = useState(false);
-  const navigate = useNavigate();
+  const { user, setUser } = useAuth();
 
   const handleLogout = async () => {
     if (isLeaving) return;
     setIsLeaving(true);
     try {
       await logout();
-      navigate("/");
+      setUser(null);
     } catch {
       setIsLeaving(false);
       window.alert("Couldn't log out. Please try again.");
@@ -52,6 +53,12 @@ export default function Nav({ month, onPrevious, onNext, isCurrentMonth }) {
               <ChevronRight size={18} />
             </button>
           </div>
+
+          {user?.role === "admin" && (
+            <Link to="/admin" aria-label="Admin dashboard" title="Admin dashboard" className="grid size-8 place-items-center rounded-lg text-(--color-primary) hover:bg-(--color-accent-soft) sm:size-9">
+              <Shield size={18} />
+            </Link>
+          )}
 
           <button
             type="button"

@@ -4,7 +4,7 @@ import { ViewTransition } from "react"
 
 export default function RootLayout() {
   return (
-    <ViewTransition   onEnter={(instance, _) => {
+    <ViewTransition   onEnter={(instance) => {
     const anim = instance.new.animate([{opacity: 0}, {opacity: 1}], {
       duration: 500,
     });

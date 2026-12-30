@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/useAuth";
+import Footer from "../components/Footer";
 import Nav from "../components/Nav";
 import SummaryCard from "../components/SummaryCard";
 import ExpenseForm from "../components/ExpenseForm";
@@ -11,7 +12,7 @@ const startOfMonth = (date, offset = 0) =>
 
 export default function Dashboard() {
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
-  const navigate = useNavigate();
+  const { setUser } = useAuth();
   const [reloadCount, setReloadCount] = useState(0);
   const [result, setResult] = useState({ key: null, entries: [], error: false });
 
@@ -33,13 +34,13 @@ export default function Dashboard() {
       .then((data) => setResult({ key, entries: data, error: false }))
       .catch((error) => {
         if (controller.signal.aborted) return;
-        if (error.status === 401) return navigate("/login", { replace: true });
+        if (error.status === 401) return setUser(null);
         console.error(error);
         setResult({ key, entries: [], error: true });
       });
 
     return () => controller.abort();
-  }, [key, reloadCount, navigate]);
+  }, [key, reloadCount, setUser]);
 
   async function handleAdd(expense) {
     await createExpense(expense);
@@ -97,6 +98,7 @@ export default function Dashboard() {
           onDelete={handleDelete}
         />
       </main>
+      <Footer />
     </>
   );
 }
