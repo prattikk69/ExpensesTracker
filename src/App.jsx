@@ -7,8 +7,14 @@ import Index from "./Pages/Index";
 import Signup from "./Pages/Signup";
 import Login from "./Pages/Login";
 import Contact from "./Pages/Contact";
+import ForgotPassword from "./Pages/ForgotPassword";
+import ResetPassword from "./Pages/ResetPassword";
 import Dashboard from "./Pages/Dashboard";
 import Admin from "./Pages/Admin";
+import AddExpense from "./Pages/dashboard/AddExpense";
+import Entries from "./Pages/dashboard/Entries";
+import Budget from "./Pages/dashboard/Budget";
+import FeedbackProvider from "./feedback/FeedbackProvider";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -19,8 +25,14 @@ const router = createBrowserRouter(
         <Route path="login" element={<Login />} />
       </Route>
       <Route path="contact" element={<Contact />} />
+      <Route path="forgot-password" element={<ForgotPassword />} />
+      <Route path="reset-password" element={<ResetPassword />} />
       <Route element={<RequireUser />}>
-        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="dashboard" element={<Dashboard />}>
+          <Route index element={<AddExpense />} />
+          <Route path="entries" element={<Entries />} />
+          <Route path="budget" element={<Budget />} />
+        </Route>
       </Route>
       <Route element={<RequireAdmin />}>
         <Route path="admin" element={<Admin />} />
@@ -32,9 +44,11 @@ const router = createBrowserRouter(
 export default function App() {
   return (
     <AuthProvider>
-      <ViewTransition exit="auto">
-        <RouterProvider router={router} />
-      </ViewTransition>
+      <FeedbackProvider>
+        <ViewTransition exit="auto">
+          <RouterProvider router={router} />
+        </ViewTransition>
+      </FeedbackProvider>
     </AuthProvider>
   );
 }

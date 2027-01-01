@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { CATEGORIES } from "../utils/categories";
+import { iconFor } from "../utils/categories";
 
 const fieldClass =
   "rounded-lg border border-(--color-border) bg-(--color-surface-card) focus-within:border-(--color-primary)";
 
-export default function ExpenseForm({ onAdd }) {
-  const [amount, setAmount] = useState("");
-  const [description, setDescription] = useState("");
-  const [category, setCategory] = useState(CATEGORIES[0].name);
+export default function ExpenseForm({ categories, initial, onAdd }) {
+  const [amount, setAmount] = useState(initial?.amount ?? "");
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const [picked, setCategory] = useState(initial?.category);
+  // fall back to the first one if nothing is picked or an admin removed it
+  const category = categories.some((c) => c.name === picked) ? picked : categories[0]?.name;
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -27,8 +29,8 @@ export default function ExpenseForm({ onAdd }) {
       });
       setAmount("");
       setDescription("");
-    } catch {
-      setError("Couldn't save the expense. Please try again.");
+    } catch (err) {
+      setError(err.status ? err.message : "Couldn't save the expense. Please try again.");
     } finally {
       setIsSaving(false);
     }
@@ -77,7 +79,9 @@ export default function ExpenseForm({ onAdd }) {
       <fieldset className="mt-4">
         <legend className="mb-2 text-xs text-(--color-text-secondary)">Category</legend>
         <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map(({ name }) => (
+          {categories.map(({ name }) => {
+            const Icon = iconFor(categories, name);
+            return (
             <label key={name} className="cursor-pointer">
               <input
                 type="radio"
@@ -87,11 +91,12 @@ export default function ExpenseForm({ onAdd }) {
                 onChange={() => setCategory(name)}
                 className="peer sr-only"
               />
-              <span className="chip peer-checked:border-(--color-primary) peer-checked:bg-(--color-primary) peer-checked:text-(--color-text-on-primary) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-primary)">
-                {name}
+              <span className="chip inline-flex! items-center gap-1.5 peer-checked:border-(--color-primary) peer-checked:bg-(--color-primary) peer-checked:text-(--color-text-on-primary) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--color-primary)">
+                <Icon size={13} /> {name}
               </span>
             </label>
-          ))}
+            );
+          })}
         </div>
       </fieldset>
 

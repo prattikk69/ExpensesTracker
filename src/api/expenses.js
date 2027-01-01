@@ -10,4 +10,5 @@ export async function getExpenses({ from, to, signal }) {
 }
 
 export const createExpense = (body) => request("/api/expenses", { method: "POST", body });
+export const updateExpense = (id, body) => request(`/api/expenses/${id}`, { method: "PATCH", body });
 export const deleteExpense = (id) => request(`/api/expenses/${id}`, { method: "DELETE" });

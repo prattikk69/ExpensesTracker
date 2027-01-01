@@ -3,6 +3,7 @@ import { BookOpen, ChevronLeft, ChevronRight, LogOut, Shield } from "lucide-reac
 import { Link } from "react-router-dom";
 import { logout } from "../api/auth";
 import { useAuth } from "../auth/useAuth";
+import { useFeedback } from "../feedback/useFeedback";
 
 const arrowClass =
   "grid size-8 sm:size-9 place-items-center rounded-lg border border-(--color-border) cursor-pointer hover:bg-(--color-accent-soft) disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent";
@@ -10,6 +11,7 @@ const arrowClass =
 export default function Nav({ month, onPrevious, onNext, isCurrentMonth }) {
   const [isLeaving, setIsLeaving] = useState(false);
   const { user, setUser } = useAuth();
+  const { notify } = useFeedback();
 
   const handleLogout = async () => {
     if (isLeaving) return;
@@ -19,13 +21,13 @@ export default function Nav({ month, onPrevious, onNext, isCurrentMonth }) {
       setUser(null);
     } catch {
       setIsLeaving(false);
-      window.alert("Couldn't log out. Please try again.");
+      notify("Couldn't log out. Please try again.", "error");
     }
   };
 
   return (
     <header className="sticky top-0 z-50 border-b border-(--color-border) bg-(--color-surface-card)">
-      <nav className="mx-auto flex h-18 max-w-4xl items-center justify-between gap-2 px-3 sm:px-4 xl:max-w-5xl">
+      <nav className="mx-auto flex h-18 max-w-5xl items-center justify-between gap-2 px-3 sm:px-4">
         <div className="flex items-center gap-2">
           <span className="grid size-8 place-items-center rounded-lg bg-(--color-primary) text-(--color-text-on-primary)">
             <BookOpen size={18} />

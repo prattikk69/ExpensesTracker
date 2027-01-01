@@ -102,8 +102,10 @@ export default function Login() {
           <LogIn /> Log-in
         </button>
         <br />
-        <p className="cursor-pointer text-center text-(--color-text-secondary) hover:text-(--color-primary)">
-          Forgot password?
+        <p className="text-center">
+          <Link to="/forgot-password" className="text-(--color-text-secondary) hover:text-(--color-primary)">
+            Forgot password?
+          </Link>
         </p>
         <p className="cursor-pointer text-center text-(--color-text-secondary)">or</p>
         <p className="text-center text-(--color-text-secondary)">

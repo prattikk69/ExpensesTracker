@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Ban, Mail, ShieldCheck, ShieldOff, Trash2, UserCheck } from "lucide-react";
+import { ArrowLeft, Ban, Download, Mail, ShieldCheck, ShieldOff, Trash2, UserCheck } from "lucide-react";
 import { deleteMessage, deleteUser, getMessages, getStats, getUsers, updateUser } from "../api/admin";
+import { getAnnouncements, getCategories } from "../api/data";
+import { useFeedback } from "../feedback/useFeedback";
+import { Announcements, Categories } from "../components/AdminPanels";
+import { downloadCsv } from "../utils/money";
 import { useAuth } from "../auth/useAuth";
 
 const date = (value) =>
@@ -11,6 +15,7 @@ const actionClass = "chip inline-flex cursor-pointer items-center gap-1 disabled
 
 export default function Admin() {
   const { user: me, setUser } = useAuth();
+  const { notify, confirm } = useFeedback();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [tab, setTab] = useState("users");
@@ -19,9 +24,9 @@ export default function Admin() {
 
   const load = useCallback(
     () =>
-      Promise.all([getStats(), getUsers(), getMessages()])
-        .then(([stats, { users }, { messages }]) => {
-          setData({ stats, users, messages });
+      Promise.all([getStats(), getUsers(), getMessages(), getCategories(), getAnnouncements()])
+        .then(([stats, { users }, { messages }, { categories }, { announcements }]) => {
+          setData({ stats, users, messages, categories, announcements });
           setError("");
         })
         .catch((err) => {
@@ -37,13 +42,16 @@ export default function Admin() {
   }, [load]);
 
   async function run(question, action) {
-    if (question && !window.confirm(question)) return;
+    if (question && !(await confirm(question))) return false;
     setIsBusy(true);
     try {
       await action();
       await load();
+      notify("Done");
+      return true;
     } catch (err) {
-      window.alert(err.message);
+      notify(err.message, "error");
+      return false;
     } finally {
       setIsBusy(false);
     }
@@ -85,16 +93,26 @@ export default function Admin() {
             ))}
           </dl>
 
-          <div className="mt-6 flex gap-2">
-            {[["users", "Users"], ["messages", `Messages (${data.messages.length})`]].map(([id, label]) => (
+          <div className="mt-6 flex flex-wrap gap-2">
+            {[["users", "Users"], ["categories", "Categories"], ["announcements", "Announcements"], ["messages", `Messages (${data.messages.length})`]].map(([id, label]) => (
               <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={`chip cursor-pointer ${tab === id ? "chip-active" : ""}`}>
                 {label}
               </button>
             ))}
           </div>
 
-          {tab === "users" ? (
+          {tab === "categories" ? (
+            <Categories categories={data.categories} usage={data.stats.usage} run={run} isBusy={isBusy} />
+          ) : tab === "announcements" ? (
+            <Announcements announcements={data.announcements} run={run} isBusy={isBusy} />
+          ) : tab === "users" ? (
             <>
+              <button type="button" className={`${actionClass} mt-4`} onClick={() => downloadCsv("khata-users.csv", [
+                ["Name", "Username", "Email", "Role", "Blocked", "Joined", "Entries"],
+                ...users.map((u) => [u.fullname, u.username, u.email, u.role, u.blocked ? "yes" : "no", date(u.createdAt), u.expenseCount]),
+              ])}>
+                <Download size={14} /> Export CSV
+              </button>
               <input
                 type="search"
                 aria-label="Search users"

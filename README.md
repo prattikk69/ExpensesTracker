@@ -4,18 +4,26 @@ Khata is a simple expense diary. Write down what you bought and see where your m
 
 ## Features
 
-- Sign up, log in and log out
-- Stay logged in after closing the browser, until you log out
-- Admin dashboard to manage users and read messages
-- Home page and a "Contact the admin" form
-- Add and delete expenses
-- Eight categories: Vegetables, Groceries, Milk & Dairy, Utilities, Transport, Health, Entertainment, Education
-- Monthly total, today's spending and top category
-- Entries grouped by day, with category filters
-- Browse previous months
-- Responsive layout for phones, tablets and desktops
+### For users
+- Sign up once and stay logged in until you log out
+- Separate **Add**, **Entries** and **Budget** screens
+- Monthly budget and per-category limits, with a budget meter
+- Warnings when you are close to or over a limit (in the app, plus optional browser notifications while it is open)
+- Safe-to-spend amount per day and a day-by-day chart
+- Edit an entry: name, amount, category, date and time
+- Reset a forgotten password by email
+- "Buy it again" shortcuts for frequent purchases
+- Search, category filters, earlier months and CSV export
+- Announcements from the admin
 
-Expenses are stored by the backend. Nothing is saved in local storage.
+### For the admin
+- User totals and category usage
+- Search, block, delete and export users; give or remove admin rights
+- Add and remove expense categories
+- Publish announcements
+- Read and reply to contact messages
+
+Expenses and budgets are stored by the backend. Nothing is saved in local storage.
 
 ## Tech stack
 
@@ -56,14 +64,21 @@ Nobody can sign up as an admin. Create a normal account first, then run this in 
 node --env-file=.env scripts/make-admin.js you@example.com
 ```
 
-Reload the app and a shield icon appears on the dashboard. It opens `/admin`, where you can:
+There is no separate admin password. Reload the app and click the shield icon to open `/admin`.
 
-- See totals for users, new sign-ups, blocked accounts and expense entries
-- Search users
-- Block or unblock, give or remove admin rights, and delete users (with their expenses)
-- Read, reply to and delete contact messages
+Admin screens show how many entries each user has, not what they bought. You can't block, demote or delete your own account.
 
-Admins see how many entries each user has, not what they bought. You can't block, demote or delete your own account.
+## Password reset email
+
+Set these in the **backend** `.env`:
+
+```
+EMAIL_USER=youraddress@gmail.com
+EMAIL_PASS=your-16-character-app-password
+CLIENT_URL=http://localhost:5173
+```
+
+`EMAIL_PASS` is a Google app password (requires 2-Step Verification), not your Gmail password. Without these, the reset link is printed in the backend terminal outside production. Links work once and expire after 30 minutes, and a reset logs out all devices.
 
 ## Staying logged in
 
@@ -82,15 +97,18 @@ The login is kept in an HTTP-only cookie that is renewed each time the app is op
 
 ```
 src/
-  api/          backend requests (client, auth, expenses, admin, contact)
+  api/          backend requests
   auth/         logged-in user and route guards
-  components/   Nav, Footer, SummaryCard, ExpenseForm, EntryList and others
+  feedback/     toast messages and confirm dialog
+  hooks/        scroll animations
+  components/   Nav, Footer, forms, lists, meters, admin panels
   Layout/       RootLayout (page transitions)
   Pages/        Index, Signup, Login, Contact, Dashboard, Admin
-  utils/        category list
+    dashboard/  AddExpense, Entries, Budget
+  utils/        icons, totals, budget alerts, CSV export
   App.jsx       routes
   main.jsx      entry point
-  index.css     theme colours and shared styles
+  index.css     theme colours, shared styles and animations
 ```
 
 ## Pages
@@ -100,8 +118,12 @@ src/
 | `/` | Home |
 | `/signup` | Create an account |
 | `/login` | Log in |
-| `/dashboard` | Expenses (requires login) |
+| `/dashboard` | Add an expense (requires login) |
+| `/dashboard/entries` | Recent entries |
+| `/dashboard/budget` | Budget meter and limits |
 | `/contact` | Message the admin |
+| `/forgot-password` | Ask for a reset link |
+| `/reset-password` | Choose a new password |
 | `/admin` | Admin dashboard (admins only) |
 
 Logged-in users who open `/`, `/login` or `/signup` are sent to the dashboard.
@@ -125,9 +147,17 @@ Requests include the login cookie.
 | DELETE | `/api/admin/messages/:id` | Delete a message (admin) |
 | GET | `/api/expenses?from=&to=` | List expenses in a date range |
 | POST | `/api/expenses` | Add an expense |
+| PATCH | `/api/expenses/:id` | Edit an expense |
 | DELETE | `/api/expenses/:id` | Delete an expense |
+| POST | `/api/auth/forgot` | Email a reset link |
+| POST | `/api/auth/reset` | Set a new password |
+| GET / PUT | `/api/budget` | Read or save budget limits |
+| GET | `/api/categories` | List categories |
+| GET | `/api/announcements` | List announcements |
+| POST / DELETE | `/api/admin/categories` (`/:id`) | Add or remove a category (admin) |
+| POST / DELETE | `/api/admin/announcements` (`/:id`) | Publish or delete (admin) |
 
 ## Notes
 
-- Categories are defined in `src/utils/categories.js`. The backend keeps its own copy in `Schema/ExpenseSchema.js`, so change both together.
-- "Forgot password?" on the login page is not implemented yet.
+- Categories are stored in the database and managed by the admin. The first start adds eight defaults. Removing one leaves old entries unchanged.
+- Budget limits apply to every month; past months are compared with the current limits.
